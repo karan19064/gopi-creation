@@ -6,6 +6,14 @@
     <title>Gopi Creation | Elegant Women's Fashion & Collection</title>
     <meta name="description" content="Discover premium quality Kurtis, Pant Pairs, Tunics, Cotton Pants, and cozy Night Wear at Gopi Creation in Junagadh. Elegance, comfort, and style tailored for you.">
     <link rel="stylesheet" href="style.css">
+    <!-- Google Analytics GA4 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-33EV2B6SKD"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-33EV2B6SKD');
+    </script>
     <!-- Icon library (Font Awesome alternative using SVG/Unicode/Icons) -->
 </head>
 <body>
@@ -234,6 +242,13 @@
             </div>
         </div>
     </div>
+
+    <!-- Firebase SDK (v9 compat mode via CDN) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <!-- Firebase Configuration (EDIT THIS FILE with your Firebase config) -->
+    <script src="firebase-config.js"></script>
 
     <!-- JS Logic -->
     <script src="app.js"></script>

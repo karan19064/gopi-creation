@@ -47,21 +47,150 @@ const defaultProducts = [
     }
 ];
 
-// Initialize products state from localStorage
-let products = JSON.parse(localStorage.getItem('gopi_products')) || [...defaultProducts];
+// ============================================================
+//  PRODUCT STATE
+// ============================================================
+let products = [];
+let useFirebase = false; // Will be set to true if Firebase is configured
 
-// Save products to localStorage helper
-function saveProducts() {
-    localStorage.setItem('gopi_products', JSON.stringify(products));
+// ============================================================
+//  FIREBASE / LOCALSTORAGE HELPERS
+// ============================================================
+
+// Check if Firebase is available and configured
+function initDataSource() {
+    if (typeof isFirebaseConfigured === 'function' && isFirebaseConfigured()) {
+        useFirebase = true;
+        console.log("✅ Firebase connected — products stored in cloud (visible to all users)");
+    } else {
+        useFirebase = false;
+        console.warn("⚠️ Firebase not configured — using localStorage (changes visible only on this device). Edit firebase-config.js to enable cloud sync.");
+    }
 }
 
-// Render products grid
+// Load products from the appropriate source
+async function loadProducts() {
+    showLoadingSpinner(true);
+
+    if (useFirebase) {
+        try {
+            const snapshot = await productsCollection.orderBy('createdAt', 'asc').get();
+
+            if (snapshot.empty) {
+                // First time: seed Firestore with default products
+                console.log("📦 Seeding Firestore with default products...");
+                await seedDefaultProducts();
+                products = [...defaultProducts];
+            } else {
+                products = snapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data()
+                }));
+            }
+        } catch (err) {
+            console.error("❌ Firebase read error:", err);
+            alert("Could not load products from cloud. Using offline data.");
+            products = JSON.parse(localStorage.getItem('gopi_products')) || [...defaultProducts];
+        }
+    } else {
+        // Fallback: localStorage
+        products = JSON.parse(localStorage.getItem('gopi_products')) || [...defaultProducts];
+    }
+
+    showLoadingSpinner(false);
+    renderProducts();
+}
+
+// Seed default products into Firestore
+async function seedDefaultProducts() {
+    const batch = db.batch();
+    defaultProducts.forEach(p => {
+        const docRef = productsCollection.doc(p.id);
+        batch.set(docRef, { ...p, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    });
+    await batch.commit();
+}
+
+// Save a single product
+async function saveProduct(product) {
+    if (useFirebase) {
+        try {
+            await productsCollection.doc(product.id).set({
+                ...product,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+        } catch (err) {
+            console.error("❌ Firebase write error:", err);
+            alert("Failed to save product to cloud. Please try again.");
+            throw err;
+        }
+    } else {
+        localStorage.setItem('gopi_products', JSON.stringify(products));
+    }
+}
+
+// Delete a single product from storage
+async function removeProduct(id) {
+    if (useFirebase) {
+        try {
+            await productsCollection.doc(id).delete();
+        } catch (err) {
+            console.error("❌ Firebase delete error:", err);
+            alert("Failed to delete product from cloud. Please try again.");
+            throw err;
+        }
+    } else {
+        localStorage.setItem('gopi_products', JSON.stringify(products));
+    }
+}
+
+// Save all products (used for reset)
+async function saveAllProducts() {
+    if (useFirebase) {
+        // Delete all existing products first
+        const snapshot = await productsCollection.get();
+        const batch1 = db.batch();
+        snapshot.docs.forEach(doc => batch1.delete(doc.ref));
+        await batch1.commit();
+
+        // Re-add all current products
+        const batch2 = db.batch();
+        products.forEach(p => {
+            const docRef = productsCollection.doc(p.id);
+            batch2.set(docRef, { ...p, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        });
+        await batch2.commit();
+    } else {
+        localStorage.setItem('gopi_products', JSON.stringify(products));
+    }
+}
+
+// ============================================================
+//  LOADING SPINNER
+// ============================================================
+
+function showLoadingSpinner(show) {
+    const grid = document.getElementById('product-grid');
+    if (show) {
+        grid.innerHTML = `
+            <div style="grid-column: 1/-1; text-align: center; padding: 4rem 1rem;">
+                <div class="loading-spinner"></div>
+                <p style="margin-top: 1.5rem; color: var(--text-muted); font-size: 1rem;">Loading collection...</p>
+            </div>
+        `;
+    }
+}
+
+// ============================================================
+//  RENDER PRODUCTS GRID
+// ============================================================
+
 function renderProducts(filter = 'all') {
     const grid = document.getElementById('product-grid');
     grid.innerHTML = '';
 
-    const filtered = filter === 'all' 
-        ? products 
+    const filtered = filter === 'all'
+        ? products
         : products.filter(p => p.category === filter);
 
     if (filtered.length === 0) {
@@ -77,7 +206,7 @@ function renderProducts(filter = 'all') {
     filtered.forEach(p => {
         const card = document.createElement('div');
         card.className = 'product-card';
-        
+
         // Format category name for UI
         const categoryLabels = {
             kurti: 'Kurti',
@@ -124,7 +253,10 @@ function renderProducts(filter = 'all') {
     });
 }
 
-// Render admin panel products list
+// ============================================================
+//  RENDER ADMIN PANEL PRODUCTS LIST
+// ============================================================
+
 function renderAdminProducts() {
     const list = document.getElementById('admin-products-list');
     list.innerHTML = '';
@@ -132,7 +264,7 @@ function renderAdminProducts() {
     products.forEach(p => {
         const row = document.createElement('div');
         row.className = 'admin-product-row';
-        
+
         row.innerHTML = `
             <img src="${p.image}" alt="${p.title}" onerror="this.src='https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=80'">
             <div class="admin-product-info">
@@ -147,7 +279,10 @@ function renderAdminProducts() {
     });
 }
 
-// Add custom product
+// ============================================================
+//  ADD PRODUCT (with image size check)
+// ============================================================
+
 let uploadedBase64Image = "";
 
 const fileInput = document.getElementById('new-image-file');
@@ -157,6 +292,13 @@ const imagePreview = document.getElementById('image-upload-preview');
 fileInput.addEventListener('change', function(e) {
     const file = e.target.files[0];
     if (file) {
+        // Check file size (warn if > 700KB for Firestore limit)
+        if (file.size > 700 * 1024) {
+            alert("⚠️ Image is too large (" + Math.round(file.size / 1024) + " KB). Please use an image smaller than 700 KB for best performance. You can compress it at https://tinypng.com");
+            fileInput.value = '';
+            return;
+        }
+
         const reader = new FileReader();
         reader.onload = function(evt) {
             uploadedBase64Image = evt.target.result;
@@ -168,7 +310,7 @@ fileInput.addEventListener('change', function(e) {
     }
 });
 
-document.getElementById('add-product-form').addEventListener('submit', function(e) {
+document.getElementById('add-product-form').addEventListener('submit', async function(e) {
     e.preventDefault();
 
     const title = document.getElementById('new-title').value.trim();
@@ -196,42 +338,77 @@ document.getElementById('add-product-form').addEventListener('submit', function(
         description: desc
     };
 
-    products.push(newProduct);
-    saveProducts();
-    renderProducts();
-    renderAdminProducts();
+    // Show saving state
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const originalText = submitBtn.textContent;
+    submitBtn.textContent = "Saving...";
+    submitBtn.disabled = true;
 
-    // Reset Form
-    document.getElementById('add-product-form').reset();
-    uploadedBase64Image = "";
-    imagePreview.style.display = 'none';
-    uploadStatusText.innerText = "Click or Drag & Drop Image Here";
+    try {
+        products.push(newProduct);
+        await saveProduct(newProduct);
+        renderProducts();
+        renderAdminProducts();
 
-    alert("Product added successfully!");
+        // Reset Form
+        document.getElementById('add-product-form').reset();
+        uploadedBase64Image = "";
+        imagePreview.style.display = 'none';
+        uploadStatusText.innerText = "Click or Drag & Drop Image Here";
+
+        alert("✅ Product added successfully! All visitors will see it now.");
+    } catch (err) {
+        // Remove from local array if cloud save failed
+        products = products.filter(p => p.id !== newProduct.id);
+    } finally {
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+    }
 });
 
-// Delete Product
-function deleteProduct(id) {
+// ============================================================
+//  DELETE PRODUCT
+// ============================================================
+
+async function deleteProduct(id) {
     if (confirm("Are you sure you want to delete this product?")) {
+        const backup = [...products];
         products = products.filter(p => p.id !== id);
-        saveProducts();
-        renderProducts();
-        renderAdminProducts();
+
+        try {
+            await removeProduct(id);
+            renderProducts();
+            renderAdminProducts();
+        } catch (err) {
+            products = backup; // Restore on failure
+        }
     }
 }
 
-// Reset products to default
-function resetProductsToDefault() {
+// ============================================================
+//  RESET TO DEFAULTS
+// ============================================================
+
+async function resetProductsToDefault() {
     if (confirm("Reset the catalog to default fashion products? (This overrides custom items)")) {
         products = [...defaultProducts];
-        saveProducts();
-        renderProducts();
-        renderAdminProducts();
-        alert("Catalog reset to defaults.");
+
+        try {
+            await saveAllProducts();
+            renderProducts();
+            renderAdminProducts();
+            alert("Catalog reset to defaults.");
+        } catch (err) {
+            console.error("Reset failed:", err);
+            alert("Failed to reset. Please try again.");
+        }
     }
 }
 
-// Admin authorization modal controls
+// ============================================================
+//  ADMIN AUTHORIZATION MODAL CONTROLS
+// ============================================================
+
 function openAdminModal() {
     document.getElementById('admin-login-modal').classList.add('active');
 }
@@ -257,10 +434,16 @@ document.getElementById('admin-login-form').addEventListener('submit', function(
     }
 });
 
-// Navigation & Category Filter Event Listeners
+// ============================================================
+//  NAVIGATION & INIT
+// ============================================================
+
 document.addEventListener('DOMContentLoaded', () => {
-    // Render initial products catalog
-    renderProducts();
+    // Initialize data source (Firebase or localStorage)
+    initDataSource();
+
+    // Load and render products
+    loadProducts();
 
     // Setup filter chip event listeners
     const chips = document.querySelectorAll('.filter-btn');
