@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gopi Creation | Elegant Women's Fashion & Collection</title>
+    <meta name="description" content="Discover premium quality Kurtis, Pant Pairs, Tunics, Cotton Pants, and cozy Night Wear at Gopi Creation in Junagadh. Elegance, comfort, and style tailored for you.">
+    <link rel="stylesheet" href="style.css">
+    <!-- Icon library (Font Awesome alternative using SVG/Unicode/Icons) -->
+</head>
+<body>
+
+    <!-- Header Section -->
+    <header id="header">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <span class="logo-icon">👗</span> Gopi<span>Creation</span>
+            </a>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="#" class="active" onclick="setView('home')">Home</a></li>
+                <li><a href="#catalog" onclick="setView('home')">Collection</a></li>
+                <li><a href="#about" onclick="setView('home')">About Us</a></li>
+                <li><a href="#contact" onclick="setView('home')">Contact</a></li>
+                <li>
+                    <button class="admin-trigger" onclick="openAdminModal()">
+                        <span>⚙️</span> Admin Panel
+                    </button>
+                </li>
+            </ul>
+            <button class="hamburger" id="hamburger-menu" aria-label="Toggle Navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content wrapper -->
+    <main id="main-content">
+        <!-- Hero Section -->
+        <section class="hero" id="home">
+            <div class="hero-content">
+                <span class="hero-subtitle">Gopi Creation</span>
+                <h1 class="hero-title">Style, Comfort & Elegance for Every Woman</h1>
+                <p class="hero-description">Discover the latest collection of stylish Kurtis, comfortable Pant Pairs, trendy Tunics, premium Cotton Pants, and cozy Ladies Night Wear.</p>
+                <a href="#catalog" class="hero-cta">Explore Collection</a>
+            </div>
+        </section>
+
+        <!-- Why Choose Us / Features -->
+        <section class="features-section">
+            <div class="features-container">
+                <div class="feature-card">
+                    <div class="feature-icon">✨</div>
+                    <h3>Premium Quality</h3>
+                    <p>Handpicked fabrics that offer maximum comfort and durability.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <h3>Trendy Designs</h3>
+                    <p>Stay updated with our sophisticated, elegant fashion patterns.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌸</div>
+                    <h3>Comfortable Fit</h3>
+                    <p>Designed perfectly to flatter all body shapes and sizes.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🚚</div>
+                    <h3>Fast Delivery</h3>
+                    <p>Quick processing and shipping across Gujarat and beyond.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Product Catalog Section -->
+        <section class="catalog-section" id="catalog">
+            <div class="section-header">
+                <h2>Our Premium Collection</h2>
+                <p>Browse through our elegant outfits. Direct order via WhatsApp.</p>
+            </div>
+
+            <!-- Categories Chips -->
+            <div class="category-filters" id="category-filters">
+                <button class="filter-btn active" data-category="all">All Items</button>
+                <button class="filter-btn" data-category="kurti">Kurtis</button>
+                <button class="filter-btn" data-category="pant_pair">Pant Pairs</button>
+                <button class="filter-btn" data-category="tunic">Tunics</button>
+                <button class="filter-btn" data-category="cotton_pant">Cotton Pants</button>
+                <button class="filter-btn" data-category="night_wear">Night Wear</button>
+            </div>
+
+            <!-- Grid of Products -->
+            <div class="product-grid" id="product-grid">
+                <!-- Products will be dynamically populated here via app.js -->
+            </div>
+        </section>
+
+        <!-- About & Contact Section -->
+        <section class="info-section">
+            <div class="about-content" id="about">
+                <h2>About Gopi Creation</h2>
+                <p>Welcome to Gopi Creation! We bring fashionable, elegant, and comfortable women's wear designed for everyday wear as well as special occasions. Our collections combine style, quality, and affordability seamlessly.</p>
+                <p>Located in the heart of Junagadh, Gujarat, we pride ourselves on delivering premium fabrics, precise stitching, and excellent customer service. Whether you're searching for a traditional Kurti, formal cotton pants, or super comfortable lounge night wear, we have something to match your elegance.</p>
+            </div>
+
+            <div class="contact-content" id="contact">
+                <h2>Contact Us</h2>
+                <ul class="contact-list">
+                    <li class="contact-item">
+                        <div class="contact-icon">📍</div>
+                        <div class="contact-text">
+                            <h4>Address</h4>
+                            <p>Monarch 4, B-203,<br>Raijibaug, Junagadh,<br>Gujarat, India</p>
+                        </div>
+                    </li>
+                    <li class="contact-item">
+                        <div class="contact-icon">📞</div>
+                        <div class="contact-text">
+                            <h4>WhatsApp Order & Inquiry</h4>
+                            <p><strong>Pooja Ben:</strong> <a href="https://wa.me/917203039118?text=Hello%20Gopi%20Creation!%20I%20have%20an%20inquiry%20regarding%20your%20fashion%20collection." target="_blank">+91 72030 39118</a></p>
+                            <p><strong>Dharmishtha Ben:</strong> <a href="https://wa.me/919824333244?text=Hello%20Gopi%20Creation!%20I%20have%20an%20inquiry%20regarding%20your%20fashion%20collection." target="_blank">+91 98243 33244</a></p>
+                        </div>
+                    </li>
+                    <li class="contact-item">
+                        <div class="contact-icon">📸</div>
+                        <div class="contact-text">
+                            <h4>Instagram</h4>
+                            <p><a href="https://www.instagram.com/gopi._.creation?utm_source=qr&igsh=cHVuZmQ5cGxwczJi" target="_blank">@gopi._.creation</a></p>
+                        </div>
+                    </li>
+                    <li class="contact-item">
+                        <div class="contact-icon">💬</div>
+                        <div class="contact-text">
+                            <h4>Business Hours</h4>
+                            <p>Monday - Sunday: 10:00 AM - 8:00 PM</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer Section -->
+    <footer>
+        <div class="footer-logo">
+            <span>👗</span> Gopi<span>Creation</span>
+        </div>
+        <p class="footer-tagline">"Style, Comfort & Elegance for Every Woman"</p>
+        <ul class="footer-links">
+            <li><a href="#">Home</a></li>
+            <li><a href="#catalog">Collection</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Gopi Creation. All Rights Reserved. Crafted with ❤️ for Gopi Creation.</p>
+        </div>
+    </footer>
+
+    <!-- Admin Authorization Modal -->
+    <div class="modal-overlay" id="admin-login-modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeAdminModal()">&times;</button>
+            <h3 class="modal-title">Admin Access</h3>
+            <form id="admin-login-form">
+                <div class="form-group">
+                    <label for="admin-pin">Enter Admin PIN Code</label>
+                    <input type="password" id="admin-pin" class="form-control" placeholder="••••" required>
+                </div>
+                <button type="submit" class="submit-btn">Unlock Admin Panel</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard Modal -->
+    <div class="modal-overlay" id="admin-dashboard-modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <button class="modal-close" onclick="closeAdminDashboard()">&times;</button>
+            <div class="admin-header-row">
+                <h3 class="modal-title" style="margin-bottom: 0;">Admin Dashboard</h3>
+                <div>
+                    <button class="admin-btn reset-btn" onclick="resetProductsToDefault()">Reset Defaults</button>
+                </div>
+            </div>
+
+            <!-- Add Product Form Toggle -->
+            <form id="add-product-form" style="margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 2rem;">
+                <h4 style="margin-bottom: 1rem; font-family: var(--font-heading);">Add New Product</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label for="new-title">Product Name</label>
+                        <input type="text" id="new-title" class="form-control" placeholder="e.g. Designer Embroidered Kurti" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-category">Category</label>
+                        <select id="new-category" class="form-control" required>
+                            <option value="kurti">Kurti</option>
+                            <option value="pant_pair">Pant Pair</option>
+                            <option value="tunic">Tunic</option>
+                            <option value="cotton_pant">Cotton Pant</option>
+                            <option value="night_wear">Ladies Night Wear</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label for="new-price">Price (₹)</label>
+                        <input type="text" id="new-price" class="form-control" placeholder="e.g. 899 or WhatsApp Inquiry" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-sizes">Available Sizes</label>
+                        <input type="text" id="new-sizes" class="form-control" placeholder="e.g. M, L, XL, XXL (comma separated)" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Product Image</label>
+                    <div class="file-upload-wrapper">
+                        <span id="upload-status-text">Click or Drag & Drop Image Here</span>
+                        <input type="file" id="new-image-file" accept="image/*" required>
+                        <img id="image-upload-preview" class="file-upload-preview" alt="Preview">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="new-desc">Description</label>
+                    <textarea id="new-desc" class="form-control" placeholder="Provide product description, fabric details, size availability, etc." required></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Save Product</button>
+            </form>
+
+            <h4 style="font-family: var(--font-heading);">Manage Existing Products</h4>
+            <div class="admin-products-list" id="admin-products-list">
+                <!-- Loaded dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- JS Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
